@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PD router simulator</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>PD router simulator</h1>
+  <nav role="tablist"><button id="tab-live" role="tab">Live cluster</button><button id="tab-compare" role="tab">Compare routers</button><button id="tab-lab" role="tab">Lab</button></nav>
+  <div id="clock">
+    <button id="play" class="strong">Pause</button>
+    <label>Speed <select id="speed"><option value="0.2">0.2×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="20">20×</option></select></label>
+    <button id="restart">Restart</button><span id="time"></span>
+  </div>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+<aside id="controls">
+  <section><h2>Routing</h2><label class="wide">Mechanism<select id="strategy"></select></label><p id="about" class="soft"></p></section>
+  <section><h2>Load</h2>
+    <label class="wide">Workload<select id="preset"></select></label>
+    <label class="wide">Traffic<select id="arrivals"><option value="open">Requests per second</option><option value="closed">Fixed number of users</option></select></label>
+    <div class="slide" id="row-rate"><label for="rate">Requests/s</label><input id="rate" type="number" min="0" max="5000" step="any"><input id="rate-slide" type="range" min="0" max="1000" aria-label="Requests per second"></div>
+    <div class="slide" id="row-users"><label for="users">Users</label><input id="users" type="number" min="0" max="20000"><input id="users-slide" type="range" min="0" max="1000" aria-label="Users"></div>
+    <label class="wide">Shape<select id="pattern"><option value="steady">Steady</option><option value="bursts">Bursts</option><option value="wave">Wave</option><option value="ramp">Ramp up</option></select></label>
+    <div class="grid" id="shape"></div>
+    <div class="row"><button data-burst="50">+50 now</button><button data-burst="200">+200 now</button><button data-burst="1000">+1000 now</button></div>
+    <details><summary>Request sizes</summary><div class="grid" id="sizes"></div></details>
+  </section>
+  <section><h2>Targets</h2><div class="grid" id="targets"></div></section>
+  <section><details><summary>Model and network</summary><label class="wide">Model<select id="model"></select></label><div class="grid" id="system"></div></details></section>
+  <button id="defaults">Reset all settings</button>
+</aside>
+<div id="live">
+  <section id="notebook" hidden><div class="head"><h2>Live lab</h2><span class="soft" id="lab-time"></span></div><div id="notes" tabindex="0"></div></section>
+  <div id="kpis"></div>
+  <div id="cluster">
+    <section class="pool"><div class="head"><h2>Prefill nodes <span id="count-prefill"></span></h2><button data-add="prefill">Add node</button></div><div id="pool-prefill" class="cards"></div></section>
+    <section id="router"><h2>Router</h2><p id="router-name"></p><div id="queue"></div><h3>Routes, last 10 s</h3><div id="routes"></div></section>
+    <section class="pool"><div class="head"><h2>Decode nodes <span id="count-decode"></span></h2><button data-add="decode">Add node</button></div><div id="pool-decode" class="cards"></div></section>
+  </div>
+  <div id="key"></div>
+  <div class="charts"><figure id="c-ttft"></figure><figure id="c-tpot"></figure><figure id="c-rps"></figure><figure id="c-busy"></figure></div>
+  <section><h2>Latest finished requests</h2><div class="scroll"><table id="log"></table></div></section>
+</div>
+<div id="compare" hidden>
+  <section>
+    <h2>Same traffic, different routers</h2>
+    <p class="soft">Uses the cluster, workload and targets from the panel. Every router gets identical requests.</p>
+    <div id="picks"></div>
+    <div class="row fields">
+      <label>Load levels <input id="levels" size="30" placeholder="4, 8, 12"></label><button id="suggest">Suggest levels</button>
+      <label>Seconds <input id="seconds" type="number" min="10" max="600" value="120"></label>
+      <label>Repeats <input id="repeats" type="number" min="1" max="5" value="3"></label>
+      <button id="go" class="strong">Run comparison</button><button id="stop" hidden>Stop</button><span id="progress" role="status"></span>
+    </div>
+  </section>
+  <div id="results" hidden>
+    <p id="verdict"></p><p id="stale" class="soft" hidden>Settings have changed since this run.</p>
+    <div class="charts two"><figure id="r-good"></figure><figure id="r-attain"></figure><figure id="r-ttft"></figure><figure id="r-tpot"></figure></div>
+    <section><div class="head"><h2>Details</h2><label>Load <select id="at"></select></label><button id="csv">Download CSV</button></div><div class="scroll"><table id="table"></table></div></section>
+  </div>
+</div>
+</main>
+<div id="tip" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
