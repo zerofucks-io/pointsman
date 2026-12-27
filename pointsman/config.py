@@ -21,6 +21,8 @@ class Config:
     port: int = 8800
     max_seqs: int = 256           # match vLLM --max-num-seqs
     kv_tokens: int = 200_000      # KV capacity of one node, in tokens (vLLM prints it at start)
+    batch_tokens: int = 16384     # prompt tokens a node may have in flight before pacing starts
+    late_share: int = 4           # every n-th dispatch goes to a request that already missed its target
     queue_limit: int = 2000
     queue_timeout: float = 600.0
     scrape_interval: float = 0.5
@@ -39,7 +41,8 @@ class Config:
         roles = {n.role for n in self.nodes}
         if ("prefill" in roles) != ("decode" in roles) and not self.whole_on_pd:
             raise ValueError("splitting needs both prefill and decode nodes")
-        for name in ("ttft", "tpot", "max_seqs", "kv_tokens", "scrape_interval", "queue_timeout"):
+        for name in ("ttft", "tpot", "max_seqs", "kv_tokens", "scrape_interval", "queue_timeout", "batch_tokens",
+                     "late_share"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be above zero")
         return self
@@ -51,7 +54,7 @@ def parse(argv=None):
         ap.add_argument(flag, action="append", default=[], metavar="URL",
                         help=f"vLLM server ({role}); repeat for more")
     d = Config()
-    for name in ("ttft", "tpot", "max_seqs", "kv_tokens", "queue_limit", "queue_timeout",
+    for name in ("ttft", "tpot", "max_seqs", "kv_tokens", "batch_tokens", "late_share", "queue_limit", "queue_timeout",
                  "scrape_interval", "host", "port"):
         default = getattr(d, name)
         ap.add_argument("--" + name.replace("_", "-"), type=type(default), default=default)

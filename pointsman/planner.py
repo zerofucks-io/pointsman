@@ -92,9 +92,10 @@ class Planner:
             if not idle:
                 stall = n.slack(now, cfg.tpot * TPOT_SAFE, self.lengths)
                 feed = max(FEED * step, FEED_SLACK * min(stall, cfg.ttft))
-                if (not late and (waited + wait > cfg.ttft * TTFT_SAFE or n.waiting)) \
-                        or n.pending * speed.prompt > min(feed, stall) \
-                        or (n.pending + new) * speed.prompt > stall:
+                # vLLM computes prompts together, up to a batch. Never hold one back that fits in it.
+                queued_up = n.pending + new > cfg.batch_tokens and n.pending * speed.prompt > feed
+                pauses = (n.pending + new) * speed.prompt > stall
+                if queued_up or pauses or (not late and (waited + wait > cfg.ttft * TTFT_SAFE or n.waiting)):
                     continue
             if not self._room(n, req, now):
                 continue

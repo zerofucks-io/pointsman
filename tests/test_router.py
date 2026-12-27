@@ -167,6 +167,19 @@ def test_burst_is_spread_and_fully_served():
     run(go())
 
 
+def test_prompts_are_prefilled_together_under_load():
+    """vLLM batches prompts, so a slow-looking prefill must not make the router send them one by one."""
+    async def go():
+        async with cluster(["prefill", "decode"], whole_on_pd=False) as (s, url, (p, d), router):
+            p.per_token = 1e-4                     # each prompt takes about 0.15 s, in parallel
+            began = asyncio.get_running_loop().time()
+            results = await asyncio.gather(*(ask(s, url, prompt=f"{i} " + "word " * 1200) for i in range(48)))
+            assert [r[0] for r in results] == [200] * 48
+            assert asyncio.get_running_loop().time() - began < 2       # one by one would take 7 s
+            await settled(router)
+    run(go())
+
+
 def test_queue_limit_and_timeout():
     async def go():
         async with cluster(["any"], max_seqs=1, queue_limit=2, queue_timeout=0.3) as (s, url, (f,), router):

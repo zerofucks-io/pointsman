@@ -77,7 +77,7 @@ A split must look clearly better than staying whole, because it adds a transfer 
 
 ### 4. No safe node means waiting
 
-The request stays in the router's queue, tightest deadline first, and is reconsidered every 10 ms and whenever a request finishes. If it can no longer meet the first-token target, it moves to a second queue. That queue gets one in every 20 dispatches, and everything spare when the main queue is empty.
+The request stays in the router's queue, tightest deadline first, and is reconsidered every 10 ms and whenever a request finishes. If it can no longer meet the first-token target, it moves to a second queue. That queue gets one in every 4 dispatches (`--late-share`), and everything spare when the main queue is empty.
 
 ### 5. A split request is decided twice
 
@@ -166,6 +166,8 @@ curl http://127.0.0.1:8800/router/state
 | `--tpot` | 0.05 | Target seconds per output token |
 | `--max-seqs` | 256 | Request limit per node. Match vLLM's `--max-num-seqs` |
 | `--kv-tokens` | 200000 | KV cache size per node, in tokens. vLLM reports it at startup |
+| `--batch-tokens` | 16384 | Prompt tokens a node may have in flight before the router paces it. Match vLLM's `--max-num-batched-tokens` |
+| `--late-share` | 4 | One in this many dispatches goes to a request that already missed its first-token target. Higher favours on-time requests but makes late ones wait longer |
 | `--queue-limit` | 2000 | Waiting requests before new ones get a 429 |
 | `--queue-timeout` | 600 | Seconds a request may wait before a 429 |
 | `--scrape-interval` | 0.5 | Seconds between health and metrics checks |

@@ -2,7 +2,6 @@
 import asyncio
 from collections import deque
 
-LATE_SHARE = 20      # every n-th dispatch goes to a request that already missed its target
 SCAN = 12            # waiting requests considered per pass
 
 
@@ -76,7 +75,7 @@ class Scheduler:
         progress = True
         while progress:
             progress = False
-            if self.late and self.sent % LATE_SHARE == LATE_SHARE - 1 and self._try(self.late[0], True):
+            if self.late and self.sent % cfg.late_share == cfg.late_share - 1 and self._try(self.late[0], True):
                 self.late.popleft()
                 progress = True
                 continue

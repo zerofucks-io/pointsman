@@ -85,7 +85,7 @@ $$J_i = \pi_i\,\frac{u_i c_{p,i} + o\,t_{s,i}}{W_{min}} + 1.5\left(\delta_i + \f
 
 $W_{min}$ is the least work the request could cost anywhere, $T_i$ the predicted time to first token, $T^*$ its target, and $\delta_i$ the delay caused to running answers. A split prices prefill and decode separately and is multiplied by 1.3, so it must look clearly better. The lowest cost wins. If no node is safe, the request waits.
 
-Requests that can no longer meet $T^*$ move to a second queue and get every 20th dispatch.
+Requests that can no longer meet $T^*$ move to a second queue and get every 4th dispatch.
 
 ## Estimates
 
@@ -114,6 +114,7 @@ Routes: `POST /v1/completions`, `POST /v1/chat/completions`, `GET /v1/models`, `
 | `--node`, `--prefill`, `--decode` | repeatable URLs |
 | `--ttft`, `--tpot` | 2.0 s, 0.05 s |
 | `--max-seqs`, `--kv-tokens` | 256, 200000 |
+| `--batch-tokens`, `--late-share` | 16384, 4 |
 | `--queue-limit`, `--queue-timeout` | 2000, 600 s |
 | `--no-whole-on-pd` | off |
 

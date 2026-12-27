@@ -6,3 +6,4 @@ build/
 dist/
 .venv/
 simulator/lab/notes.jsonl
+benchmarks/results/
